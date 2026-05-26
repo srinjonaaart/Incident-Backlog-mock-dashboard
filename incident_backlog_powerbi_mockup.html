@@ -1,0 +1,451 @@
+
+<h2 class="sr-only">Interactive Power BI dashboard mockup for incident backlog — 5 pages with real data</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.db-shell{font-family:'Segoe UI',var(--font-sans),sans-serif;background:#f3f3f3;border-radius:var(--border-radius-lg);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.db-topbar{background:#1F3864;padding:0 16px;display:flex;align-items:center;gap:0;height:44px}
+.db-logo{color:#fff;font-size:12px;font-weight:500;margin-right:20px;letter-spacing:.5px;opacity:.9}
+.db-nav-btn{background:none;border:none;color:rgba(255,255,255,0.65);font-size:11.5px;padding:0 14px;height:44px;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;font-family:inherit;white-space:nowrap}
+.db-nav-btn:hover{color:#fff;background:rgba(255,255,255,0.08)}
+.db-nav-btn.active{color:#fff;border-bottom-color:#00B0F0}
+.db-toolbar{background:#fff;border-bottom:0.5px solid var(--color-border-tertiary);padding:6px 16px;display:flex;align-items:center;gap:8px}
+.db-filter{background:#f8f8f8;border:0.5px solid var(--color-border-tertiary);border-radius:4px;padding:3px 10px;font-size:11px;color:var(--color-text-secondary);cursor:pointer}
+.db-filter.active-f{background:#E6F1FB;border-color:#B5D4F4;color:#185FA5}
+.db-canvas{padding:12px;display:none}
+.db-canvas.show{display:block}
+.db-title{font-size:13px;font-weight:500;color:#1F3864;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.db-title-bar{width:3px;height:14px;background:#2E75B6;border-radius:2px}
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.kpi-card{border-radius:6px;padding:10px 12px;color:#fff}
+.kpi-card.navy{background:#1F3864}
+.kpi-card.blue{background:#2E75B6}
+.kpi-card.amber{background:#C27A00}
+.kpi-card.red{background:#A32D2D}
+.kpi-card.green{background:#3B6D11}
+.kpi-card.teal{background:#0F6E56}
+.kpi-val{font-size:26px;font-weight:700;line-height:1;letter-spacing:-1px}
+.kpi-lbl{font-size:9.5px;opacity:.82;margin-top:3px;line-height:1.3}
+.kpi-sub{font-size:9px;opacity:.65;margin-top:2px}
+.row2{display:grid;gap:8px;margin-bottom:10px}
+.panel{background:#fff;border-radius:6px;border:0.5px solid var(--color-border-tertiary);padding:10px 12px}
+.panel-title{font-size:10.5px;font-weight:500;color:#1F3864;margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
+.bar-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.bar-lbl{font-size:9.5px;color:var(--color-text-secondary);width:130px;text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-lbl.short{width:80px}
+.bar-track{flex:1;height:14px;background:#F1EFE8;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .3s}
+.bar-fill.navy{background:#1F3864}
+.bar-fill.blue{background:#2E75B6}
+.bar-fill.teal{background:#1D9E75}
+.bar-fill.amber{background:#BA7517}
+.bar-fill.red{background:#E24B4A}
+.bar-fill.green{background:#639922}
+.bar-fill.light{background:#378ADD}
+.bar-num{font-size:9.5px;color:var(--color-text-primary);font-weight:500;width:28px;flex-shrink:0}
+.donut-wrap{display:flex;gap:12px;align-items:center}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--color-text-primary);margin-bottom:4px}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.heatmap{width:100%;border-collapse:collapse;font-size:9px}
+.heatmap th{background:#1F3864;color:#fff;padding:4px 6px;text-align:center;font-weight:500;font-size:9px}
+.heatmap th:first-child{text-align:left;width:130px}
+.heatmap td{padding:4px 6px;text-align:center;border:0.5px solid #e8e8e8;font-size:9.5px}
+.heatmap td.vs-name{text-align:left;font-size:9px;color:var(--color-text-primary);font-weight:400}
+.hm-0{background:#fff}
+.hm-1{background:#E6F1FB;color:#185FA5}
+.hm-2{background:#B5D4F4;color:#0C447C}
+.hm-3{background:#FAEEDA;color:#633806}
+.hm-4{background:#F7C1C1;color:#791F1F}
+.hm-5{background:#E24B4A;color:#fff;font-weight:500}
+.ticket-table{width:100%;border-collapse:collapse;font-size:9px}
+.ticket-table th{background:#1F3864;color:#fff;padding:4px 8px;text-align:left;font-weight:500;font-size:9px;white-space:nowrap}
+.ticket-table td{padding:4px 8px;border-bottom:0.5px solid #f0f0f0;color:var(--color-text-primary);font-size:9px}
+.ticket-table tr:hover td{background:#f8f8f8}
+.sev-badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:8.5px;font-weight:500}
+.sev-critical{background:#F7C1C1;color:#791F1F}
+.sev-high{background:#FAEEDA;color:#633806}
+.sev-elevated{background:#E6F1FB;color:#0C447C}
+.sev-normal{background:#EAF3DE;color:#27500A}
+.state-badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:8.5px}
+.state-ip{background:#E6F1FB;color:#185FA5}
+.state-oh{background:#FAEEDA;color:#633806}
+.state-new{background:#EAF3DE;color:#3B6D11}
+.scatter-wrap{position:relative;height:120px;border-left:1.5px solid #ddd;border-bottom:1.5px solid #ddd;margin:4px 8px 18px 28px}
+.scatter-dot{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,50%)}
+.scatter-xl{font-size:8px;position:absolute;bottom:-14px;color:var(--color-text-secondary)}
+.scatter-yl{font-size:8px;position:absolute;left:-26px;color:var(--color-text-secondary);writing-mode:vertical-rl;top:50%;transform:translateY(-50%) rotate(180deg)}
+.vs-kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.vs-kpi-card{background:#f8f8f8;border-radius:5px;padding:8px 10px;border:0.5px solid var(--color-border-tertiary)}
+.vs-kpi-val{font-size:22px;font-weight:700;color:#1F3864;line-height:1}
+.vs-kpi-lbl{font-size:9px;color:var(--color-text-secondary);margin-top:2px}
+.risk-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.alert-banner{background:#FCE4D6;border-left:3px solid #E24B4A;border-radius:0 4px 4px 0;padding:6px 10px;font-size:10px;color:#791F1F;margin-bottom:8px}
+.info-banner{background:#E6F1FB;border-left:3px solid #378ADD;border-radius:0 4px 4px 0;padding:6px 10px;font-size:10px;color:#0C447C;margin-bottom:8px}
+.sep{height:0.5px;background:var(--color-border-tertiary);margin:8px 0}
+.trend-bar{display:flex;align-items:flex-end;gap:3px;height:50px}
+.t-bar{border-radius:2px 2px 0 0;min-width:8px;cursor:default}
+.t-bar-lbl{font-size:8px;color:var(--color-text-secondary);text-align:center;margin-top:3px}
+.slicer-tag{display:inline-block;background:#E6F1FB;color:#185FA5;border-radius:3px;padding:2px 7px;font-size:9px;margin:2px;cursor:pointer}
+.slicer-tag.sel{background:#1F3864;color:#fff}
+.slicer-section{background:#fff;border-radius:6px;border:0.5px solid var(--color-border-tertiary);padding:8px 12px;margin-bottom:8px}
+.slicer-title{font-size:9.5px;color:var(--color-text-secondary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.page-subtitle{font-size:10px;color:var(--color-text-secondary);margin-bottom:10px}
+.mini-stat{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:0.5px solid #f0f0f0;font-size:10px}
+.mini-stat:last-child{border-bottom:none}
+.mini-stat-val{font-weight:500;color:var(--color-text-primary)}
+.progress-row{margin-bottom:6px}
+.progress-lbl-row{display:flex;justify-content:space-between;font-size:9px;color:var(--color-text-secondary);margin-bottom:2px}
+.progress-track{height:10px;background:#F1EFE8;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px}
+</style>
+
+<div class="db-shell">
+  <div class="db-topbar">
+    <span class="db-logo">⬛ Incident Backlog | Executive Report</span>
+    <button class="db-nav-btn active" onclick="switchPage(0)">Executive Summary</button>
+    <button class="db-nav-btn" onclick="switchPage(1)">Ageing Deep Dive</button>
+    <button class="db-nav-btn" onclick="switchPage(2)">Value Stream</button>
+    <button class="db-nav-btn" onclick="switchPage(3)">Assignment Accountability</button>
+    <button class="db-nav-btn" onclick="switchPage(4)">Ticket Drillthrough</button>
+  </div>
+  <div class="db-toolbar">
+    <span style="font-size:10px;color:var(--color-text-secondary);margin-right:4px">Filters:</span>
+    <span class="db-filter active-f">All Value Streams ▾</span>
+    <span class="db-filter">All Priorities ▾</span>
+    <span class="db-filter">All States ▾</span>
+    <span class="db-filter">Date: All Time ▾</span>
+    <span style="margin-left:auto;font-size:9.5px;color:var(--color-text-secondary)">Refreshed: 26 May 2026  07:00  •  762 records</span>
+  </div>
+
+  <!-- PAGE 1: Executive Summary -->
+  <div class="db-canvas show" id="page0">
+    <div style="padding:2px 0 6px">
+      <div style="font-size:15px;font-weight:600;color:#1F3864">Incident Backlog — Executive Summary</div>
+      <div class="page-subtitle">Daily operational health snapshot across all 11 Value Streams  •  As of 26 May 2026</div>
+    </div>
+    <div class="alert-banner">⚠ <strong>1 P1 Critical</strong> ticket open  •  <strong>28 tickets over 90 days</strong> (oldest: INC2526414 — 269 days, ACN SB Data &amp; Analytics)  •  <strong>31 unassigned</strong> tickets with no owner</div>
+    <div class="kpi-row">
+      <div class="kpi-card navy"><div class="kpi-val">762</div><div class="kpi-lbl">Total Backlog</div><div class="kpi-sub">↑ from yesterday</div></div>
+      <div class="kpi-card blue"><div class="kpi-val">295</div><div class="kpi-lbl">On Hold</div><div class="kpi-sub">38.7% of backlog</div></div>
+      <div class="kpi-card amber"><div class="kpi-val">136</div><div class="kpi-lbl">30+ Day Tickets</div><div class="kpi-sub">17.8% ageing risk</div></div>
+      <div class="kpi-card red"><div class="kpi-val">66</div><div class="kpi-lbl">60+ Day Tickets</div><div class="kpi-sub">8.7% critical zone</div></div>
+      <div class="kpi-card red"><div class="kpi-val">28</div><div class="kpi-lbl">90+ Day Tickets</div><div class="kpi-sub">Crisis — escalate</div></div>
+      <div class="kpi-card teal"><div class="kpi-val">71</div><div class="kpi-lbl">P1 + P2 Count</div><div class="kpi-sub">1 P1 · 70 P2</div></div>
+    </div>
+    <div class="row2" style="grid-template-columns:1.6fr 1fr 1fr">
+      <div class="panel">
+        <div class="panel-title">Backlog by Value Stream</div>
+        <div class="bar-row"><div class="bar-lbl">Merchandising</div><div class="bar-track"><div class="bar-fill navy" style="width:100%"></div></div><div class="bar-num">138</div></div>
+        <div class="bar-row"><div class="bar-lbl">Digital</div><div class="bar-track"><div class="bar-fill blue" style="width:67%"></div></div><div class="bar-num">93</div></div>
+        <div class="bar-row"><div class="bar-lbl">Data &amp; Analytics</div><div class="bar-track"><div class="bar-fill red" style="width:65%"></div></div><div class="bar-num" style="color:#A32D2D;font-weight:600">89</div></div>
+        <div class="bar-row"><div class="bar-lbl">Cyber Security</div><div class="bar-track"><div class="bar-fill green" style="width:65%"></div></div><div class="bar-num">89</div></div>
+        <div class="bar-row"><div class="bar-lbl">Supply Chain Mgmt</div><div class="bar-track"><div class="bar-fill blue" style="width:62%"></div></div><div class="bar-num">85</div></div>
+        <div class="bar-row"><div class="bar-lbl">Order &amp; Payment</div><div class="bar-track"><div class="bar-fill blue" style="width:58%"></div></div><div class="bar-num">80</div></div>
+        <div class="bar-row"><div class="bar-lbl">Corporate Services</div><div class="bar-track"><div class="bar-fill amber" style="width:54%"></div></div><div class="bar-num">74</div></div>
+        <div class="bar-row"><div class="bar-lbl">Core Infrastructure</div><div class="bar-track"><div class="bar-fill light" style="width:32%"></div></div><div class="bar-num">44</div></div>
+        <div class="bar-row"><div class="bar-lbl">E&amp;O Operations</div><div class="bar-track"><div class="bar-fill green" style="width:25%"></div></div><div class="bar-num">34</div></div>
+        <div class="bar-row"><div class="bar-lbl">App Platforms - Qi</div><div class="bar-track"><div class="bar-fill light" style="width:20%"></div></div><div class="bar-num">28</div></div>
+        <div class="bar-row"><div class="bar-lbl">Streaming</div><div class="bar-track"><div class="bar-fill green" style="width:6%"></div></div><div class="bar-num">8</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Priority Breakdown</div>
+        <svg viewBox="0 0 120 100" style="width:100%;max-width:120px;display:block;margin:0 auto 8px">
+          <circle cx="60" cy="50" r="36" fill="none" stroke="#1F3864" stroke-width="20" stroke-dasharray="13 214"/>
+          <circle cx="60" cy="50" r="36" fill="none" stroke="#E24B4A" stroke-width="20" stroke-dasharray="141 86" stroke-dashoffset="-13" opacity=".9"/>
+          <circle cx="60" cy="50" r="36" fill="none" stroke="#2E75B6" stroke-width="20" stroke-dasharray="78 149" stroke-dashoffset="-154"/>
+          <circle cx="60" cy="50" r="36" fill="none" stroke="#B5D4F4" stroke-width="20" stroke-dasharray="5 222" stroke-dashoffset="-232"/>
+          <text x="60" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1F3864">762</text>
+          <text x="60" y="58" text-anchor="middle" font-size="8" fill="#888">tickets</text>
+        </svg>
+        <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>P3 Moderate — 290 (38%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2E75B6"></div>P4 Low — 396 (52%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1F3864"></div>P2 High — 70 (9%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#B5D4F4"></div>P5 Planning — 5 (1%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#A32D2D"></div>P1 Critical — 1</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">State Distribution</div>
+        <div style="margin-bottom:8px">
+          <div class="progress-row">
+            <div class="progress-lbl-row"><span>In Progress</span><span>459 (60%)</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:60%;background:#2E75B6"></div></div>
+          </div>
+          <div style="margin-top:6px"></div>
+          <div class="progress-row">
+            <div class="progress-lbl-row"><span>On Hold</span><span>295 (39%)</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:39%;background:#BA7517"></div></div>
+          </div>
+          <div style="margin-top:6px"></div>
+          <div class="progress-row">
+            <div class="progress-lbl-row"><span>New (Unstarted)</span><span>8 (1%)</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:1%;background:#639922"></div></div>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div class="panel-title" style="margin-top:6px">On Hold Reasons</div>
+        <div class="mini-stat"><span>Caller Dependency</span><span class="mini-stat-val">218</span></div>
+        <div class="mini-stat"><span>Business Input</span><span class="mini-stat-val">79</span></div>
+        <div class="mini-stat"><span>Awaiting Change</span><span class="mini-stat-val">27</span></div>
+        <div class="mini-stat"><span>Awaiting Vendor</span><span class="mini-stat-val">18</span></div>
+      </div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr">
+      <div class="panel">
+        <div class="panel-title">Ageing Bucket — Total Backlog (sorted by risk: oldest first)</div>
+        <div class="bar-row"><div class="bar-lbl short" style="color:#A32D2D;font-weight:500">90+ Days ⚠</div><div class="bar-track"><div class="bar-fill red" style="width:6%"></div></div><div class="bar-num" style="color:#A32D2D;font-weight:600">28</div><span style="font-size:9px;color:#A32D2D;margin-left:4px">CRISIS — escalate all</span></div>
+        <div class="bar-row"><div class="bar-lbl short" style="color:#BA7517;font-weight:500">61–90 Days</div><div class="bar-track"><div class="bar-fill" style="width:9%;background:#E24B4A"></div></div><div class="bar-num" style="color:#A32D2D">38</div><span style="font-size:9px;color:#BA7517;margin-left:4px">Critical — needs management review</span></div>
+        <div class="bar-row"><div class="bar-lbl short" style="color:#BA7517">31–60 Days</div><div class="bar-track"><div class="bar-fill amber" style="width:16%"></div></div><div class="bar-num">70</div><span style="font-size:9px;color:#888;margin-left:4px">Warning — at SLA risk</span></div>
+        <div class="bar-row"><div class="bar-lbl short">16–30 Days</div><div class="bar-track"><div class="bar-fill" style="width:19%;background:#4472C4"></div></div><div class="bar-num">85</div><span style="font-size:9px;color:#888;margin-left:4px">Elevated — monitor closely</span></div>
+        <div class="bar-row"><div class="bar-lbl short">8–15 Days</div><div class="bar-track"><div class="bar-fill blue" style="width:21%"></div></div><div class="bar-num">94</div><span style="font-size:9px;color:#888;margin-left:4px">Normal</span></div>
+        <div class="bar-row"><div class="bar-lbl short">0–7 Days</div><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><div class="bar-num">447</div><span style="font-size:9px;color:#3B6D11;margin-left:4px">Healthy — fresh work</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Ageing Deep Dive -->
+  <div class="db-canvas" id="page1">
+    <div style="padding:2px 0 6px">
+      <div style="font-size:15px;font-weight:600;color:#1F3864">Ageing Deep Dive</div>
+      <div class="page-subtitle">Where is age accumulating, who owns it, and what is stuck?</div>
+    </div>
+    <div class="kpi-row" style="grid-template-columns:repeat(5,1fr)">
+      <div class="kpi-card navy"><div class="kpi-val">18.4</div><div class="kpi-lbl">Average Age (Days)</div></div>
+      <div class="kpi-card red"><div class="kpi-val">269</div><div class="kpi-lbl">Oldest Ticket Age</div><div class="kpi-sub">INC2526414</div></div>
+      <div class="kpi-card amber"><div class="kpi-val">136</div><div class="kpi-lbl">30+ Day Tickets</div></div>
+      <div class="kpi-card red"><div class="kpi-val">28</div><div class="kpi-lbl">90+ Day Tickets</div></div>
+      <div class="kpi-card blue"><div class="kpi-val">139</div><div class="kpi-lbl">High Reassignment (3+)</div></div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr">
+      <div class="panel">
+        <div class="panel-title">Ageing Heatmap — Value Stream × Ageing Bucket &nbsp;<span style="font-size:8.5px;font-weight:400;color:#888">(cell colour = risk intensity, number = ticket count)</span></div>
+        <table class="heatmap">
+          <tr><th>Value Stream</th><th>0–7d</th><th>8–15d</th><th>16–30d</th><th>31–60d</th><th>61–90d</th><th>90+d</th><th>Total</th></tr>
+          <tr><td class="vs-name">ACN SB Data &amp; Analytics</td><td class="hm-1">27</td><td class="hm-1">10</td><td class="hm-2">18</td><td class="hm-3">15</td><td class="hm-4">10</td><td class="hm-5">9</td><td style="font-weight:500;font-size:9px">89</td></tr>
+          <tr><td class="vs-name">ACN SB Merchandising</td><td class="hm-2">74</td><td class="hm-1">18</td><td class="hm-2">17</td><td class="hm-2">13</td><td class="hm-3">8</td><td class="hm-3">8</td><td style="font-weight:500;font-size:9px">138</td></tr>
+          <tr><td class="vs-name">ACN SB Corporate Services</td><td class="hm-1">28</td><td class="hm-1">12</td><td class="hm-1">9</td><td class="hm-3">13</td><td class="hm-3">7</td><td class="hm-3">5</td><td style="font-weight:500;font-size:9px">74</td></tr>
+          <tr><td class="vs-name">ACN SB Order &amp; Payment</td><td class="hm-1">35</td><td class="hm-1">12</td><td class="hm-1">8</td><td class="hm-3">12</td><td class="hm-3">7</td><td class="hm-3">6</td><td style="font-weight:500;font-size:9px">80</td></tr>
+          <tr><td class="vs-name">ACN SB Supply Chain Mgmt</td><td class="hm-2">40</td><td class="hm-1">12</td><td class="hm-1">10</td><td class="hm-2">9</td><td class="hm-3">7</td><td class="hm-2">7</td><td style="font-weight:500;font-size:9px">85</td></tr>
+          <tr><td class="vs-name">ACN SB Digital</td><td class="hm-2">48</td><td class="hm-1">14</td><td class="hm-1">9</td><td class="hm-2">10</td><td class="hm-2">7</td><td class="hm-2">5</td><td style="font-weight:500;font-size:9px">93</td></tr>
+          <tr><td class="vs-name">ACN SB Core Infrastructure</td><td class="hm-1">25</td><td class="hm-1">7</td><td class="hm-0">5</td><td class="hm-1">3</td><td class="hm-1">2</td><td class="hm-1">2</td><td style="font-weight:500;font-size:9px">44</td></tr>
+          <tr><td class="vs-name">ACN SB App Platforms - Qi</td><td class="hm-1">13</td><td class="hm-1">4</td><td class="hm-1">3</td><td class="hm-1">4</td><td class="hm-1">3</td><td class="hm-0">1</td><td style="font-weight:500;font-size:9px">28</td></tr>
+          <tr><td class="vs-name">ACN SB Streaming</td><td class="hm-0">5</td><td class="hm-0">2</td><td class="hm-0">1</td><td class="hm-0">0</td><td class="hm-0">0</td><td class="hm-0">0</td><td style="font-weight:500;font-size:9px">8</td></tr>
+          <tr><td class="vs-name" style="color:#3B6D11">ACN SB Cyber Security ✓</td><td class="hm-1" style="background:#EAF3DE;color:#3B6D11">89</td><td class="hm-0">0</td><td class="hm-0">0</td><td class="hm-0">0</td><td class="hm-0">0</td><td class="hm-0">0</td><td style="font-weight:500;font-size:9px;color:#3B6D11">89</td></tr>
+          <tr><td class="vs-name" style="color:#3B6D11">E&amp;O - Operations ✓</td><td class="hm-1" style="background:#EAF3DE;color:#3B6D11">34</td><td class="hm-0">0</td><td class="hm-0">0</td><td class="hm-0">0</td><td class="hm-0">0</td><td class="hm-0">0</td><td style="font-weight:500;font-size:9px;color:#3B6D11">34</td></tr>
+          <tr style="background:#f8f8f8"><td style="font-weight:600;font-size:9px;padding:4px 6px">Total</td><td style="font-weight:600;font-size:9px;text-align:center;padding:4px 6px">447</td><td style="font-weight:600;font-size:9px;text-align:center;padding:4px 6px">94</td><td style="font-weight:600;font-size:9px;text-align:center;padding:4px 6px">85</td><td style="font-weight:600;font-size:9px;text-align:center;padding:4px 6px">70</td><td style="font-weight:600;font-size:9px;text-align:center;padding:4px 6px">38</td><td style="font-weight:600;font-size:9px;text-align:center;padding:4px 6px">28</td><td style="font-weight:600;font-size:9px;text-align:center;padding:4px 6px">762</td></tr>
+        </table>
+        <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:8.5px;color:#888">Intensity scale:</span>
+          <span style="background:#fff;border:0.5px solid #ddd;padding:1px 8px;font-size:8px;border-radius:2px">0</span>
+          <span style="background:#E6F1FB;color:#185FA5;padding:1px 8px;font-size:8px;border-radius:2px">Low</span>
+          <span style="background:#B5D4F4;color:#0C447C;padding:1px 8px;font-size:8px;border-radius:2px">Med</span>
+          <span style="background:#FAEEDA;color:#633806;padding:1px 8px;font-size:8px;border-radius:2px">Warn</span>
+          <span style="background:#F7C1C1;color:#791F1F;padding:1px 8px;font-size:8px;border-radius:2px">High</span>
+          <span style="background:#E24B4A;color:#fff;padding:1px 8px;font-size:8px;border-radius:2px">Crisis</span>
+          <span style="margin-left:8px;background:#EAF3DE;color:#3B6D11;padding:1px 8px;font-size:8px;border-radius:2px">✓ Healthy benchmark</span>
+        </div>
+      </div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <div class="panel-title">Top 10 Oldest Tickets</div>
+        <table class="ticket-table">
+          <tr><th>Ticket</th><th>Age</th><th>Value Stream</th><th>Priority</th><th>State</th></tr>
+          <tr><td style="color:#A32D2D;font-weight:500">INC2526414</td><td style="color:#A32D2D;font-weight:600">269d</td><td>Data &amp; Analytics</td><td><span class="sev-badge sev-high">P3</span></td><td><span class="state-badge state-ip">In Progress</span></td></tr>
+          <tr><td>INC2593919</td><td style="color:#A32D2D;font-weight:500">215d</td><td>Merchandising</td><td><span class="sev-badge sev-normal">P4</span></td><td><span class="state-badge state-ip">In Progress</span></td></tr>
+          <tr><td>INC2609508</td><td style="color:#A32D2D;font-weight:500">203d</td><td>Data &amp; Analytics</td><td><span class="sev-badge sev-critical">P2</span></td><td><span class="state-badge state-oh">On Hold</span></td></tr>
+          <tr><td>INC2613436</td><td style="color:#A32D2D;font-weight:500">201d</td><td>Merchandising</td><td><span class="sev-badge sev-normal">P4</span></td><td><span class="state-badge state-ip">In Progress</span></td></tr>
+          <tr><td>INC2622020</td><td style="color:#A32D2D;font-weight:500">194d</td><td>Digital</td><td><span class="sev-badge sev-normal">P4</span></td><td><span class="state-badge state-ip">In Progress</span></td></tr>
+          <tr><td>INC2641xxx</td><td style="color:#BA7517">186d</td><td>Core Infrastructure</td><td><span class="sev-badge sev-high">P3</span></td><td><span class="state-badge state-oh">On Hold</span></td></tr>
+          <tr><td>INC2643xxx</td><td style="color:#BA7517">175d</td><td>Supply Chain</td><td><span class="sev-badge sev-normal">P4</span></td><td><span class="state-badge state-ip">In Progress</span></td></tr>
+          <tr><td>INC2658xxx</td><td style="color:#BA7517">162d</td><td>Order &amp; Payment</td><td><span class="sev-badge sev-high">P3</span></td><td><span class="state-badge state-oh">On Hold</span></td></tr>
+          <tr><td>INC2661xxx</td><td style="color:#BA7517">145d</td><td>Corporate Services</td><td><span class="sev-badge sev-high">P3</span></td><td><span class="state-badge state-ip">In Progress</span></td></tr>
+          <tr><td>INC2679xxx</td><td style="color:#BA7517">132d</td><td>Order &amp; Payment</td><td><span class="sev-badge sev-critical">P2</span></td><td><span class="state-badge state-oh">On Hold</span></td></tr>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Reassignment Analysis</div>
+        <div class="bar-row"><div class="bar-lbl short">Critical (10+)</div><div class="bar-track"><div class="bar-fill red" style="width:15%"></div></div><div class="bar-num">14</div><span style="font-size:9px;color:#A32D2D;margin-left:4px">1 ticket: 25 reassignments!</span></div>
+        <div class="bar-row"><div class="bar-lbl short">High (6–9)</div><div class="bar-track"><div class="bar-fill amber" style="width:25%"></div></div><div class="bar-num">24</div></div>
+        <div class="bar-row"><div class="bar-lbl short">Moderate (3–5)</div><div class="bar-track"><div class="bar-fill light" style="width:73%"></div></div><div class="bar-num">103</div></div>
+        <div class="bar-row"><div class="bar-lbl short">Low (1–2)</div><div class="bar-track"><div class="bar-fill blue" style="width:88%"></div></div><div class="bar-num">217</div></div>
+        <div class="bar-row"><div class="bar-lbl short">None</div><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><div class="bar-num">404</div></div>
+        <div class="sep"></div>
+        <div class="panel-title">Reassignment Reasons</div>
+        <div class="mini-stat"><span>Additional work required</span><span class="mini-stat-val" style="color:#2E75B6">127</span></div>
+        <div class="mini-stat"><span>Incorrect assignment</span><span class="mini-stat-val" style="color:#E24B4A">82</span></div>
+        <div class="mini-stat"><span>Other reason</span><span class="mini-stat-val">6</span></div>
+        <div class="mini-stat"><span>Missing information</span><span class="mini-stat-val">1</span></div>
+        <div class="info-banner" style="margin-top:8px">82 tickets with "Incorrect assignment" = routing inefficiency. Review intake categorisation rules.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: Value Stream -->
+  <div class="db-canvas" id="page2">
+    <div style="padding:2px 0 6px">
+      <div style="font-size:15px;font-weight:600;color:#1F3864">Value Stream Performance</div>
+      <div class="page-subtitle">Risk profile, ageing, and P1/P2 concentration across 11 Value Streams</div>
+    </div>
+    <div class="row2" style="grid-template-columns:1.6fr 1fr">
+      <div class="panel">
+        <div class="panel-title">Value Stream Risk Ranking</div>
+        <table class="ticket-table">
+          <tr><th>Value Stream</th><th>Backlog</th><th>Avg Age</th><th>Max Age</th><th>30+ Tkts</th><th>P1/P2</th><th>Risk</th></tr>
+          <tr><td style="font-weight:500">Data &amp; Analytics</td><td>89</td><td style="color:#A32D2D;font-weight:500">28.3d</td><td style="color:#A32D2D;font-weight:600">269d</td><td style="color:#A32D2D;font-weight:600">28</td><td style="color:#A32D2D;font-weight:500">26</td><td><span class="sev-badge sev-critical">CRITICAL</span></td></tr>
+          <tr><td>Corporate Services</td><td>74</td><td style="color:#BA7517">23.9d</td><td>111d</td><td style="color:#BA7517">22</td><td>0</td><td><span class="sev-badge sev-high">HIGH</span></td></tr>
+          <tr><td>Supply Chain Mgmt</td><td>85</td><td style="color:#BA7517">23.1d</td><td>175d</td><td>17</td><td>6</td><td><span class="sev-badge sev-high">HIGH</span></td></tr>
+          <tr><td>Order &amp; Payment</td><td>80</td><td>21.9d</td><td>132d</td><td>20</td><td style="color:#A32D2D">10</td><td><span class="sev-badge sev-high">HIGH</span></td></tr>
+          <tr><td>Digital</td><td>93</td><td>18.2d</td><td>194d</td><td>16</td><td style="color:#A32D2D">15</td><td><span class="sev-badge sev-elevated">ELEVATED</span></td></tr>
+          <tr><td>Merchandising</td><td style="font-weight:500">138</td><td>18.4d</td><td>215d</td><td>21</td><td>12</td><td><span class="sev-badge sev-elevated">ELEVATED</span></td></tr>
+          <tr><td>App Platforms - Qi</td><td>28</td><td>21.1d</td><td>88d</td><td>7</td><td>0</td><td><span class="sev-badge sev-elevated">ELEVATED</span></td></tr>
+          <tr><td>Core Infrastructure</td><td>44</td><td>18.4d</td><td>186d</td><td>5</td><td>2</td><td><span class="sev-badge sev-normal">NORMAL</span></td></tr>
+          <tr><td>Streaming</td><td>8</td><td>10.1d</td><td>22d</td><td>0</td><td>0</td><td><span class="sev-badge sev-normal">NORMAL</span></td></tr>
+          <tr><td style="color:#3B6D11">Cyber Security ✓</td><td style="color:#3B6D11">89</td><td style="color:#3B6D11;font-weight:500">2.1d</td><td style="color:#3B6D11">7d</td><td style="color:#3B6D11;font-weight:600">0</td><td style="color:#3B6D11">0</td><td><span style="background:#EAF3DE;color:#3B6D11;padding:1px 6px;border-radius:3px;font-size:8.5px;font-weight:500">HEALTHY</span></td></tr>
+          <tr><td style="color:#3B6D11">E&amp;O - Operations ✓</td><td style="color:#3B6D11">34</td><td style="color:#3B6D11;font-weight:500">3.9d</td><td style="color:#3B6D11">14d</td><td style="color:#3B6D11;font-weight:600">0</td><td style="color:#3B6D11">0</td><td><span style="background:#EAF3DE;color:#3B6D11;padding:1px 6px;border-radius:3px;font-size:8.5px;font-weight:500">HEALTHY</span></td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:8px">
+          <div class="panel-title">P1 + P2 Distribution by VS</div>
+          <div class="bar-row"><div class="bar-lbl">Data &amp; Analytics</div><div class="bar-track"><div class="bar-fill red" style="width:100%"></div></div><div class="bar-num" style="color:#A32D2D;font-weight:600">26</div></div>
+          <div class="bar-row"><div class="bar-lbl">Digital</div><div class="bar-track"><div class="bar-fill amber" style="width:58%"></div></div><div class="bar-num">15</div></div>
+          <div class="bar-row"><div class="bar-lbl">Merchandising</div><div class="bar-track"><div class="bar-fill amber" style="width:46%"></div></div><div class="bar-num">12</div></div>
+          <div class="bar-row"><div class="bar-lbl">Order &amp; Payment</div><div class="bar-track"><div class="bar-fill blue" style="width:38%"></div></div><div class="bar-num">10</div></div>
+          <div class="bar-row"><div class="bar-lbl">Supply Chain</div><div class="bar-track"><div class="bar-fill light" style="width:23%"></div></div><div class="bar-num">6</div></div>
+          <div class="bar-row"><div class="bar-lbl">Others</div><div class="bar-track"><div class="bar-fill" style="width:8%;background:#B4B2A9"></div></div><div class="bar-num">4</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Key Insight</div>
+          <div class="alert-banner">Data &amp; Analytics holds 26 of 71 high-priority tickets (37%) while carrying the oldest average age. Highest systemic risk.</div>
+          <div class="info-banner">Cyber Security processes 89 tickets at 2.1d avg — fastest in the org. Use as internal best-practice benchmark.</div>
+          <div style="font-size:9px;color:var(--color-text-secondary);margin-top:6px">Merchandising has the most tickets overall (138) but average age is manageable at 18.4 days. Volume risk — not ageing risk.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: Assignment Accountability -->
+  <div class="db-canvas" id="page3">
+    <div style="padding:2px 0 6px">
+      <div style="font-size:15px;font-weight:600;color:#1F3864">Assignment Group Accountability</div>
+      <div class="page-subtitle">Ownership, reassignment health, and unassigned ticket risk across 106 groups</div>
+    </div>
+    <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi-card navy"><div class="kpi-val">106</div><div class="kpi-lbl">Total Assignment Groups</div></div>
+      <div class="kpi-card red"><div class="kpi-val">31</div><div class="kpi-lbl">Unassigned Tickets</div><div class="kpi-sub">No owner — zero accountability</div></div>
+      <div class="kpi-card amber"><div class="kpi-val">139</div><div class="kpi-lbl">High Reassignment (3+)</div><div class="kpi-sub">18.2% of backlog</div></div>
+      <div class="kpi-card red"><div class="kpi-val">14</div><div class="kpi-lbl">Critical Reassignment (10+)</div><div class="kpi-sub">1 ticket: 25 times</div></div>
+    </div>
+    <div class="row2" style="grid-template-columns:1.4fr 1fr">
+      <div class="panel">
+        <div class="panel-title">Top 10 Assignment Groups — Backlog Volume</div>
+        <div class="bar-row"><div class="bar-lbl">CyberSec-PAMOperations</div><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><div class="bar-num">55</div><span style="font-size:8.5px;color:#3B6D11;margin-left:3px">Healthy (CyberSec)</span></div>
+        <div class="bar-row"><div class="bar-lbl">EDM Cloud Azure ETL</div><div class="bar-track"><div class="bar-fill red" style="width:80%"></div></div><div class="bar-num" style="color:#A32D2D">44</div><span style="font-size:8.5px;color:#A32D2D;margin-left:3px">Has 269d ticket</span></div>
+        <div class="bar-row"><div class="bar-lbl">O&amp;P-US-QVC-OMS</div><div class="bar-track"><div class="bar-fill amber" style="width:78%"></div></div><div class="bar-num">43</div></div>
+        <div class="bar-row"><div class="bar-lbl">MERCH-PIM-STIBO-RUN</div><div class="bar-track"><div class="bar-fill blue" style="width:62%"></div></div><div class="bar-num">34</div></div>
+        <div class="bar-row"><div class="bar-lbl">O&amp;P-US-HSN-OMS</div><div class="bar-track"><div class="bar-fill blue" style="width:53%"></div></div><div class="bar-num">29</div></div>
+        <div class="bar-row"><div class="bar-lbl">SupplyChain-US-Support</div><div class="bar-track"><div class="bar-fill light" style="width:49%"></div></div><div class="bar-num">27</div></div>
+        <div class="bar-row"><div class="bar-lbl">MF-Stratus-Support</div><div class="bar-track"><div class="bar-fill light" style="width:47%"></div></div><div class="bar-num">26</div></div>
+        <div class="bar-row"><div class="bar-lbl">MERCH-PLANNING-US-RUN</div><div class="bar-track"><div class="bar-fill" style="width:42%;background:#B4B2A9"></div></div><div class="bar-num">23</div></div>
+        <div class="bar-row"><div class="bar-lbl">BUILD-CORP-APPS-SAP</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:#B4B2A9"></div></div><div class="bar-num">21</div></div>
+        <div class="bar-row"><div class="bar-lbl">MERCH-EU-APPS-RUN</div><div class="bar-track"><div class="bar-fill" style="width:35%;background:#B4B2A9"></div></div><div class="bar-num">19</div></div>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:8px">
+          <div class="panel-title">On Hold % — Top Groups</div>
+          <div class="progress-row"><div class="progress-lbl-row"><span>EDM Cloud Azure ETL</span><span style="color:#A32D2D">65%</span></div><div class="progress-track"><div class="progress-fill" style="width:65%;background:#E24B4A"></div></div></div>
+          <div style="margin-top:5px"></div>
+          <div class="progress-row"><div class="progress-lbl-row"><span>BUILD-CORP-APPS-SAP</span><span style="color:#BA7517">57%</span></div><div class="progress-track"><div class="progress-fill" style="width:57%;background:#BA7517"></div></div></div>
+          <div style="margin-top:5px"></div>
+          <div class="progress-row"><div class="progress-lbl-row"><span>SupplyChain-US-Support</span><span style="color:#BA7517">52%</span></div><div class="progress-track"><div class="progress-fill" style="width:52%;background:#BA7517"></div></div></div>
+          <div style="margin-top:5px"></div>
+          <div class="progress-row"><div class="progress-lbl-row"><span>O&amp;P-US-QVC-OMS</span><span>41%</span></div><div class="progress-track"><div class="progress-fill" style="width:41%;background:#2E75B6"></div></div></div>
+          <div style="margin-top:5px"></div>
+          <div class="progress-row"><div class="progress-lbl-row"><span>CyberSec-PAMOperations</span><span style="color:#3B6D11">0%</span></div><div class="progress-track"><div class="progress-fill" style="width:1%;background:#639922"></div></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Unassigned Ticket Risk</div>
+          <div class="alert-banner">31 tickets have no assigned owner. These will never resolve without manual assignment.</div>
+          <div class="mini-stat"><span>Unassigned In Progress</span><span class="mini-stat-val" style="color:#A32D2D">22</span></div>
+          <div class="mini-stat"><span>Unassigned On Hold</span><span class="mini-stat-val" style="color:#BA7517">9</span></div>
+          <div class="mini-stat"><span>Oldest Unassigned</span><span class="mini-stat-val">88d</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: Drillthrough -->
+  <div class="db-canvas" id="page4">
+    <div style="padding:2px 0 6px">
+      <div style="font-size:15px;font-weight:600;color:#1F3864">Ticket Drillthrough — Executive Risk Tickets</div>
+      <div class="page-subtitle">Showing tickets where: Priority is P1/P2  OR  Age &gt; 60 days  OR  Reassignment ≥ 5  •  <strong style="color:#A32D2D">~99 tickets flagged</strong></div>
+    </div>
+    <div class="slicer-section">
+      <div class="slicer-title">Quick Filters</div>
+      <div>
+        <span class="slicer-tag sel">All Severities</span>
+        <span class="slicer-tag sel">CRITICAL</span>
+        <span class="slicer-tag">HIGH</span>
+        <span class="slicer-tag">ELEVATED</span>
+        &nbsp;&nbsp;
+        <span class="slicer-tag sel">All States</span>
+        <span class="slicer-tag">In Progress</span>
+        <span class="slicer-tag">On Hold</span>
+        &nbsp;&nbsp;
+        <span class="slicer-tag sel">Exec Risk = YES</span>
+        <span class="slicer-tag">Unassigned</span>
+        <span class="slicer-tag">High Reassign (5+)</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div class="panel-title" style="margin-bottom:0">Flagged Incident Records <span style="font-weight:400;color:#888">(sample — sorted by age desc)</span></div>
+        <span style="font-size:9.5px;color:#2E75B6;cursor:pointer">⬇ Export to CSV</span>
+      </div>
+      <table class="ticket-table" style="table-layout:fixed;width:100%">
+        <tr><th style="width:90px">Number</th><th style="width:55px">Age</th><th style="width:55px">State</th><th style="width:130px">Value Stream</th><th style="width:45px">Prio</th><th style="width:75px">Severity</th><th style="width:130px">Assignment Group</th><th style="width:45px">Reassign</th><th>On Hold Reason</th></tr>
+        <tr style="background:#FCE4D6">
+          <td style="color:#A32D2D;font-weight:500">INC2526414</td><td style="color:#A32D2D;font-weight:700">269d</td><td><span class="state-badge state-ip">In Prog</span></td><td>Data &amp; Analytics</td><td><span class="sev-badge sev-high">P3</span></td><td><span class="sev-badge sev-critical">CRITICAL</span></td><td style="font-size:8.5px">EDM Cloud Azure ETL</td><td>3</td><td style="font-size:8.5px;color:#888">—</td>
+        </tr>
+        <tr style="background:#FCE4D6">
+          <td style="color:#A32D2D;font-weight:500">INC2609508</td><td style="color:#A32D2D;font-weight:600">203d</td><td><span class="state-badge state-oh">On Hold</span></td><td>Data &amp; Analytics</td><td><span class="sev-badge sev-critical">P2</span></td><td><span class="sev-badge sev-critical">CRITICAL</span></td><td style="font-size:8.5px">ACN-DA-BUILD-EDM</td><td>2</td><td style="font-size:8.5px;color:#888">Awaiting Vendor</td>
+        </tr>
+        <tr style="background:#FAEEDA">
+          <td>INC2593919</td><td style="color:#BA7517;font-weight:600">215d</td><td><span class="state-badge state-ip">In Prog</span></td><td>Merchandising</td><td><span class="sev-badge sev-normal">P4</span></td><td><span class="sev-badge sev-high">HIGH</span></td><td style="font-size:8.5px">ACN-BUILD-MERCH-PLANNING</td><td>1</td><td style="font-size:8.5px;color:#888">—</td>
+        </tr>
+        <tr style="background:#FAEEDA">
+          <td>INC2613436</td><td style="color:#BA7517;font-weight:500">201d</td><td><span class="state-badge state-ip">In Prog</span></td><td>Merchandising</td><td><span class="sev-badge sev-normal">P4</span></td><td><span class="sev-badge sev-high">HIGH</span></td><td style="font-size:8.5px">ACN-BUILD-MERCH-PLANNING</td><td>0</td><td style="font-size:8.5px;color:#888">—</td>
+        </tr>
+        <tr>
+          <td>INC2622020</td><td style="color:#BA7517;font-weight:500">194d</td><td><span class="state-badge state-ip">In Prog</span></td><td>Digital</td><td><span class="sev-badge sev-normal">P4</span></td><td><span class="sev-badge sev-elevated">ELEVATED</span></td><td style="font-size:8.5px">ACN-DIGITAL-BUILD-CAR</td><td>0</td><td style="font-size:8.5px;color:#888">—</td>
+        </tr>
+        <tr>
+          <td>INCxxxxxxx</td><td>25d</td><td><span class="state-badge state-ip">In Prog</span></td><td>Order &amp; Payment</td><td><span class="sev-badge sev-critical">P2</span></td><td><span class="sev-badge sev-critical">CRITICAL</span></td><td style="font-size:8.5px">ACN-O&amp;P-US-QVC-OMS</td><td>5</td><td style="font-size:8.5px;color:#888">—</td>
+        </tr>
+        <tr style="background:#FAEEDA">
+          <td>INCxxxxxxx</td><td>14d</td><td><span class="state-badge state-ip">In Prog</span></td><td>Data &amp; Analytics</td><td><span class="sev-badge sev-critical">P1</span></td><td><span class="sev-badge sev-critical">CRITICAL</span></td><td style="font-size:8.5px;color:#A32D2D;font-weight:500">⚠ Unassigned</td><td>2</td><td style="font-size:8.5px;color:#888">—</td>
+        </tr>
+        <tr>
+          <td>INCxxxxxxx</td><td>8d</td><td><span class="state-badge state-oh">On Hold</span></td><td>Corporate Services</td><td><span class="sev-badge sev-critical">P2</span></td><td><span class="sev-badge sev-elevated">ELEVATED</span></td><td style="font-size:8.5px">ACN-BUILD-CORP-APPS-SAP</td><td>25</td><td style="font-size:8.5px;color:#A32D2D;font-weight:500">25 reassignments ⚠</td>
+        </tr>
+      </table>
+      <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:10px;align-items:center">
+          <span style="background:#FCE4D6;padding:2px 8px;font-size:8.5px;border-radius:3px;color:#791F1F">Red rows = CRITICAL severity</span>
+          <span style="background:#FAEEDA;padding:2px 8px;font-size:8.5px;border-radius:3px;color:#633806">Amber rows = HIGH severity</span>
+        </div>
+        <span style="font-size:9px;color:#888">← Right-click any ticket on other pages to drill through here</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchPage(idx){
+  document.querySelectorAll('.db-canvas').forEach((p,i)=>{
+    p.classList.toggle('show', i===idx)
+  })
+  document.querySelectorAll('.db-nav-btn').forEach((b,i)=>{
+    b.classList.toggle('active', i===idx)
+  })
+}
+</script>
